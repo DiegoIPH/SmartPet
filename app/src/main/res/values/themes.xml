@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SmartPet" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/navy_dark</item>
+        <item name="colorSecondary">@color/slate_blue</item>
+        <item name="android:windowBackground">@color/cream_bg</item>
+    </style>
+</resources>

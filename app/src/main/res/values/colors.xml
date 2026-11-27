@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy_dark">#14284B</color>
+    <color name="slate_blue">#2E5B88</color>
+    <color name="orange_accent">#F26419</color>
+    <color name="cream_bg">#F8F4EE</color>
+    <color name="card_white">#FFFFFF</color>
+    <color name="text_primary">#14284B</color>
+    <color name="text_secondary">#54758D</color>
+    <color name="divider_soft">#E2DDD5</color>
+    <color name="danger_red">#C62828</color>
+</resources>
