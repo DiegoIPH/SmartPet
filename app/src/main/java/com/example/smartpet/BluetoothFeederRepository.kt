@@ -15,14 +15,16 @@ import java.util.concurrent.Executors
 class BluetoothFeederRepository(
     private val context: Context,
     private val onLineReceived: (String) -> Unit,
-    private val onConnectionChanged: (Boolean, String) -> Unit
+    private val onConnectionChanged: (Boolean, String) -> Unit,
+    private val onCommandResult: ((Boolean, String) -> Unit)? = null
 ) {
 
     companion object {
         private val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
     }
 
-    private val executor = Executors.newSingleThreadExecutor()
+    private val ioExecutor = Executors.newSingleThreadExecutor()
+    private val writeExecutor = Executors.newSingleThreadExecutor()
 
     @Volatile
     private var socket: BluetoothSocket? = null
@@ -35,7 +37,7 @@ class BluetoothFeederRepository(
 
     @SuppressLint("MissingPermission")
     fun connect(deviceName: String = "ComederoESP32") {
-        executor.execute {
+        ioExecutor.execute {
             disconnectInternal()
             onConnectionChanged(false, "Buscando $deviceName...")
 
@@ -91,23 +93,27 @@ class BluetoothFeederRepository(
     }
 
     fun sendCommand(command: String) {
-        executor.execute {
+        writeExecutor.execute {
+            val currentSocket = socket
             val out = outputStream
-            if (socket?.isConnected != true || out == null) {
+            if (!running || currentSocket == null || !currentSocket.isConnected || out == null) {
+                onCommandResult?.invoke(false, "No hay conexion activa con ComederoESP32")
                 return@execute
             }
             try {
                 out.write((command.trim() + "\n").toByteArray(Charsets.UTF_8))
                 out.flush()
-            } catch (_: Exception) {
+                onCommandResult?.invoke(true, "Enviado: ${command.trim()}")
+            } catch (e: Exception) {
                 disconnectInternal()
-                onConnectionChanged(false, "Error al enviar comando")
+                onConnectionChanged(false, "Desconectado al enviar comando")
+                onCommandResult?.invoke(false, "Error al enviar: ${e.message ?: "conexion perdida"}")
             }
         }
     }
 
     fun disconnect() {
-        executor.execute {
+        writeExecutor.execute {
             disconnectInternal()
             onConnectionChanged(false, "Desconectado")
         }

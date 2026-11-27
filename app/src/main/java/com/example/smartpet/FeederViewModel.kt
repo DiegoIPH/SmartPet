@@ -28,6 +28,14 @@ class FeederViewModel(application: Application) : AndroidViewModel(application) 
                     lastError = null
                 )
             )
+        },
+        onCommandResult = { ok, msg ->
+            if (!ok) {
+                postError(msg)
+            } else if (msg == "Enviado: DISPENSE_NOW") {
+                val current = _uiState.value ?: FeederUiState()
+                _uiState.postValue(current.copy(feederStatus = "ENVIANDO_ORDEN..."))
+            }
         }
     )
 

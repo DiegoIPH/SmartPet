@@ -53,6 +53,9 @@ class MainActivity : AppCompatActivity() {
         tvEmptySchedules = findViewById(R.id.tvEmptySchedules)
         containerSchedulesList = findViewById(R.id.containerSchedulesList)
 
+        btnDispenseNow.isEnabled = true
+        btnDispenseNow.isClickable = true
+
         viewModel.uiState.observe(this) { state ->
             tvConnectionStatus.text = "Estado: ${state.connectionStatus}"
             btnConnectBt.text = if (state.isConnected) {
@@ -88,6 +91,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnDispenseNow.setOnClickListener {
+            Toast.makeText(this, "Solicitando dispensado...", Toast.LENGTH_SHORT).show()
             viewModel.dispenseNow()
         }
 
